@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de Ofertas · Rende Mais (protótipo)</title>
+<style>
+:root{
+  --navy:#1F3864; --navy2:#2a4a80; --amber:#FFBF00; --amber2:#b8860b;
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1b2333; --ink2:#5a657a; --line:#dfe4ec; --line2:#eef1f6;
+  --verde:#1e9e5a; --verde-bg:#e3f6ec; --amarelo:#d99a00; --amarelo-bg:#fff4d6; --vermelho:#d23c3c; --vermelho-bg:#fde5e5; --novo:#5b6bd6; --novo-bg:#e8ebfb; --cinza:#8a94a6; --cinza-bg:#eef0f4;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 4px 14px rgba(20,30,60,.06);
+  --wa:#25D366;
+}
+[data-theme="dark"]{
+  --bg:#0f1523; --card:#182034; --ink:#e8ecf4; --ink2:#a6b0c4; --line:#2a3550; --line2:#222c44;
+  --verde-bg:#153826; --amarelo-bg:#3a2f0c; --vermelho-bg:#3d1a1a; --novo-bg:#20264a; --cinza-bg:#232a3a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--navy2)}
+[data-theme="dark"] a{color:#8fb2ff}
+h1,h2,h3{margin:0 0 .5rem;line-height:1.2}
+h2{font-size:1.25rem}
+h3{font-size:1rem}
+.muted{color:var(--ink2)}
+.small{font-size:.82rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.hide{display:none!important}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.top .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;white-space:nowrap}
+.top .logo .dot{width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(255,191,0,.25)}
+.top .logo small{font-weight:400;opacity:.75;font-size:.75rem;margin-left:4px}
+.top .spacer{flex:1}
+.top select,.top button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.top select option{color:#111}
+.userchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px 4px 4px}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--amber);color:#1F3864;font-weight:700;display:grid;place-items:center;font-size:.8rem}
+
+/* nav */
+.nav{display:flex;gap:4px;padding:8px 16px 0;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:50px;z-index:19}
+.nav button{background:none;border:none;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;color:var(--ink2);font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.nav button.on{color:var(--navy);border-bottom-color:var(--amber)}
+[data-theme="dark"] .nav button.on{color:#fff}
+.nav .cnt{background:var(--amber);color:#1F3864;border-radius:999px;font-size:.72rem;padding:1px 7px;font-weight:700}
+
+main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.card h3{display:flex;align-items:center;gap:8px}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-size:1.6rem;font-weight:700;color:var(--navy)}
+[data-theme="dark"] .kpi .v{color:#fff}
+.kpi .l{color:var(--ink2);font-size:.82rem}
+
+/* botões */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--navy2)}
+.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.a{background:var(--amber);border-color:var(--amber);color:#1F3864}
+.btn.ok{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn.no{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+
+/* chips e faróis */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer;background:var(--card);font-size:.82rem}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:.75rem;font-weight:700;letter-spacing:.2px}
+.t-verde{background:var(--verde-bg);color:var(--verde)}
+.t-amarelo{background:var(--amarelo-bg);color:var(--amarelo)}
+.t-vermelho{background:var(--vermelho-bg);color:var(--vermelho)}
+.t-novo{background:var(--novo-bg);color:var(--novo)}
+.t-cinza{background:var(--cinza-bg);color:var(--cinza)}
+.farol{display:inline-flex;gap:3px;flex-wrap:wrap}
+.farol .f{min-width:31px;text-align:center;font-size:.7rem;font-weight:700;border-radius:6px;padding:3px 4px;color:#fff;cursor:default}
+.f-verde{background:var(--verde)} .f-amarelo{background:var(--amarelo);color:#3b2a00!important} .f-vermelho{background:var(--vermelho)} .f-novo{background:var(--novo)} .f-cinza{background:var(--cinza)}
+.sec-chip{display:inline-block;background:var(--line2);border-radius:6px;padding:2px 7px;font-size:.75rem;color:var(--ink2)}
+
+/* tabelas */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:8px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:middle}
+.tbl th{font-size:.75rem;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2);font-weight:700}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr:hover td{background:var(--line2)}
+.scroll{overflow-x:auto}
+input.q{width:74px;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);text-align:right}
+input[type=text],input[type=number],select,textarea{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{width:100%;min-height:140px;resize:vertical}
+
+/* caixa de entrada */
+.inbox{display:grid;grid-template-columns:340px 1fr;gap:14px}
+@media(max-width:900px){.inbox{grid-template-columns:1fr}}
+.msglist{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.msg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card)}
+.msg.on{border-color:var(--navy);box-shadow:0 0 0 2px rgba(31,56,100,.15)}
+.msg .h{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.msg .h b{font-size:.9rem}
+.msg .prev{color:var(--ink2);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.bubble{background:#e7ffdb;color:#111;border-radius:12px;padding:10px 12px;white-space:pre-wrap;font-size:.86rem;border:1px solid #cdeec0;max-height:340px;overflow:auto}
+[data-theme="dark"] .bubble{background:#1d3b2a;color:#e9f7ec;border-color:#2b5a3c}
+.bubble .ts{display:block;text-align:right;font-size:.7rem;color:#5a7a5a;margin-top:6px}
+.attach{display:flex;align-items:center;gap:10px;background:var(--line2);border-radius:10px;padding:10px;margin-top:8px}
+.attach .ic{width:38px;height:38px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.7rem}
+.wa{display:inline-flex;align-items:center;gap:6px;color:var(--wa);font-weight:700}
+.wa i{width:10px;height:10px;border-radius:50%;background:var(--wa);display:inline-block}
+
+/* promoções */
+.promo{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.promo .row{display:grid;grid-template-columns:1.5fr .9fr .9fr 1.35fr 1.1fr auto;gap:10px;align-items:center;padding:10px 14px;cursor:pointer}
+@media(max-width:1000px){.promo .row{grid-template-columns:1fr 1fr;}}
+.promo .row .d b{display:block}
+.promo .det{border-top:1px dashed var(--line);padding:12px 14px;background:var(--bg)}
+.promo.sel{border-color:var(--verde)}
+.promo.desc{opacity:.55}
+.price{font-weight:700;font-size:1.05rem;color:var(--navy)}
+[data-theme="dark"] .price{color:#fff}
+.delta-ok{color:var(--verde);font-weight:700}
+.delta-no{color:var(--vermelho);font-weight:700}
+.bar{height:8px;background:var(--line2);border-radius:4px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--navy2)}
+.bar .meta{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--ink2);align-items:center}
+.legend span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .sp{flex:1}
+.section-h{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+.section-h h3{margin:0}
+.section-h .ln{flex:1;height:1px;background:var(--line)}
+.resp{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink2)}
+.resp .avatar{width:20px;height:20px;font-size:.65rem}
+.alert{border-radius:10px;padding:10px 12px;font-size:.86rem;border:1px solid}
+.alert.warn{background:var(--amarelo-bg);border-color:var(--amarelo);color:var(--ink)}
+.alert.info{background:var(--novo-bg);border-color:var(--novo);color:var(--ink)}
+.alert.ok{background:var(--verde-bg);border-color:var(--verde);color:var(--ink)}
+.alert.err{background:var(--vermelho-bg);border-color:var(--vermelho);color:var(--ink)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.steps span{background:var(--line2);border-radius:999px;padding:4px 10px;font-size:.78rem;color:var(--ink2)}
+.steps span.on{background:var(--navy);color:#fff}
+.steps span.done{background:var(--verde-bg);color:var(--verde)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:50;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.login{max-width:420px;margin:60px auto;text-align:center}
+.login .card{padding:26px}
+.login .who{display:grid;gap:8px;margin-top:14px}
+.login .who button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px}
+.login .who small{display:block;color:var(--ink2);font-weight:400}
+.audit li{padding:6px 0;border-bottom:1px solid var(--line2);font-size:.86rem}
+.audit li b{color:var(--navy)} [data-theme="dark"] .audit li b{color:#fff}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.86rem}
+.dl dt{color:var(--ink2)} .dl dd{margin:0}
+.note{font-size:.78rem;color:var(--ink2);border-left:3px solid var(--amber);padding-left:8px;margin-top:8px}
+.storebox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.storebox .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.storebox .h b{font-size:.9rem}
+.storebox .m{font-size:.78rem;color:var(--ink2);display:grid;grid-template-columns:1fr 1fr;gap:1px 8px}
+.storebox .m b{color:var(--ink);font-weight:600}
+.storebox .q{margin-top:6px;display:flex;align-items:center;gap:6px;font-size:.8rem}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid var(--line);color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><span class="dot"></span>Radar de Ofertas <small>Rende Mais · protótipo</small></div>
+  <div class="spacer"></div>
+  <span class="wa small" title="Número exclusivo de promoções"><i></i>(81) 9xxxx-0000 · conectado</span>
+  <div class="userchip" id="userchip"></div>
+  <button id="btnTheme" title="Tema claro/escuro">◐</button>
+  <button id="btnSair" class="hide">Sair</button>
+</div>
+<div class="nav" id="nav"></div>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================================
+   DADOS FICTÍCIOS — protótipo navegável
+   Nenhum número aqui é real: lojas são as da rede, mas
+   estoques, custos, fornecedores e pessoas são inventados.
+   ========================================================= */
+const LOJAS = [
+  {id:'L01',nome:'Veneza',fator:1.30},
+  {id:'L02',nome:'Máximo',fator:1.45},
+  {id:'L03',nome:'Royal',fator:0.85},
+  {id:'L05',nome:'Alvorada',fator:1.00},
+  {id:'L08',nome:'Tradição',fator:0.70},
+  {id:'L09',nome:'Massangana',fator:0.90},
+];
+
+const PESSOAS = [
+  {id:'u1',nome:'Luciano Gonçalves',papel:'gestor',cargo:'Diretor · aprova pré-pedidos'},
+  {id:'u2',nome:'Ana Paula Lima',papel:'comprador',cargo:'Compradora · Mercearia e Matinais',secoes:['Mercearia','Matinais']},
+  {id:'u3',nome:'Carlos Henrique',papel:'comprador',cargo:'Comprador · Bebidas, Limpeza e Higiene',secoes:['Bebidas','Limpeza','Higiene']},
+  {id:'u4',nome:'Fernanda Rocha',papel:'comprador',cargo:'Compradora · Frios e Laticínios',secoes:['Frios e Laticínios']},
+  {id:'u5',nome:'Joana Ferreira',papel:'gerente',cargo:'Gerente · L01 Veneza',loja:'L01'},
+  {id:'u6',nome:'Marcos Vieira',papel:'gerente',cargo:'Gerente · L02 Máximo',loja:'L02'},
+];
+
+const FORNECEDORES = [
+  {id:'f1',nome:'Nordestão Atacarejo',whatsapp:'(81) 9xxxx-1111',idVR:'18120',comprador:'u2',canal:'Lista de transmissão',entrega:'48h',pedidoMin:'R$ 1.500'},
+  {id:'f2',nome:'Distribuidora Sol Nascente',whatsapp:'(81) 9xxxx-2222',idVR:'20477',comprador:'u3',canal:'Mensagem direta',entrega:'24h',pedidoMin:'R$ 800'},
+  {id:'f3',nome:'Armazém do Litoral · Televendas',whatsapp:'(81) 9xxxx-3333',idVR:'13331',comprador:'u2',canal:'Planilha quinzenal',entrega:'72h',pedidoMin:'R$ 3.000'},
+  {id:'f4',nome:'Mega Atacado PE',whatsapp:'(81) 9xxxx-4444',idVR:'22910',comprador:'u3',canal:'Encarte em imagem',entrega:'48h',pedidoMin:'R$ 1.000'},
+  {id:'f5',nome:'Laticínios Serra Azul',whatsapp:'(81) 9xxxx-5555',idVR:'25356',comprador:'u4',canal:'Mensagem direta',entrega:'24h',pedidoMin:'R$ 600'},
+  {id:'f6',nome:'Atacarejo Boa Vista',whatsapp:'(81) 9xxxx-6666',idVR:'19755',comprador:'u2',canal:'Grupo "Ofertas Boa Vista" · áudio',entrega:'24h',pedidoMin:'R$ 1.200',grupo:'Ofertas Boa Vista – Clientes'},
+];
+
+/* Base de produtos da rede (o que viria do VR / Supabase: custo, estoque, giro por loja)
+   vmd = venda média diária da rede (unid), estDias = cobertura média atual em dias */
+const PRODUTOS = [
+  {ean:'7896000000011',desc:'Óleo de soja Girassol Dourado 900ml',secao:'Mercearia',custo:6.90,preco:8.49,vmd:150,estDias:12,emb:20},
+  {ean:'7896000000028',desc:'Arroz Campo Verde tipo 1 5kg',secao:'Mercearia',custo:22.50,preco:26.90,vmd:40,estDias:16,emb:6},
+  {ean:'7896000000035',desc:'Açúcar cristal Engenho Novo 1kg',secao:'Mercearia',custo:3.95,preco:4.79,vmd:200,estDias:20,emb:10},
+  {ean:'7896000000042',desc:'Feijão carioca Sertão 1kg',secao:'Mercearia',custo:6.40,preco:7.99,vmd:110,estDias:18,emb:10},
+  {ean:'7896000000059',desc:'Café torrado e moído Serra Alta 250g',secao:'Matinais',custo:12.80,preco:15.99,vmd:70,estDias:11,emb:20},
+  {ean:'7896000000066',desc:'Macarrão espaguete Massa Fina 500g',secao:'Mercearia',custo:3.10,preco:3.99,vmd:120,estDias:42,emb:20},
+  {ean:'7896000000073',desc:'Leite condensado Vale Doce 395g',secao:'Matinais',custo:5.60,preco:6.99,vmd:90,estDias:16,emb:27},
+  {ean:'7896000000080',desc:'Farinha de trigo Moinho Real 1kg',secao:'Mercearia',custo:4.20,preco:5.29,vmd:45,estDias:55,emb:10},
+  {ean:'7896000000097',desc:'Refrigerante cola Guaramix 2L',secao:'Bebidas',custo:6.10,preco:7.99,vmd:180,estDias:9,emb:6},
+  {ean:'7896000000103',desc:'Cerveja Pilsen Litoral lata 350ml',secao:'Bebidas',custo:2.95,preco:3.69,vmd:420,estDias:28,emb:12},
+  {ean:'7896000000110',desc:'Sabão em pó Brilho Total 1kg',secao:'Limpeza',custo:9.40,preco:11.99,vmd:45,estDias:45,emb:12},
+  {ean:'7896000000127',desc:'Detergente líquido Limpa Já 500ml',secao:'Limpeza',custo:1.85,preco:2.49,vmd:200,estDias:15,emb:24},
+  {ean:'7896000000134',desc:'Papel higiênico Macio 12 rolos',secao:'Higiene',custo:14.90,preco:18.99,vmd:30,estDias:38,emb:4},
+  {ean:'7896000000141',desc:'Desodorante aerosol Fresh 150ml',secao:'Higiene',custo:9.20,preco:12.49,vmd:18,estDias:40,emb:12},
+  {ean:'7896000000158',desc:'Margarina Cremosa Sol 500g',secao:'Frios e Laticínios',custo:5.30,preco:6.79,vmd:95,estDias:8,emb:12},
+  {ean:'7896000000165',desc:'Queijo mussarela Serra Azul peça (kg)',secao:'Frios e Laticínios',custo:32.00,preco:39.90,vmd:22,estDias:6,emb:1},
+  {ean:'7896000000172',desc:'Leite em pó integral Vale Doce 400g',secao:'Matinais',custo:12.60,preco:15.49,vmd:40,estDias:50,emb:24},
+];
+
+/* Situação por loja gerada de forma determinística (varia estoque/giro/custo por loja) */
+function h(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return (x%1000)/1000;}
+const BASE = {}; // ean -> {L01:{estoque,vmd,custo,preco}, ...}
+PRODUTOS.forEach(p=>{
+  BASE[p.ean]={};
+  LOJAS.forEach(l=>{
+    const r=h(p.ean+l.id);
+    let vmd=p.vmd*l.fator/LOJAS.reduce((a,x)=>a+x.fator,0)*(0.7+r*0.6);
+    // alguns casos especiais para mostrar cada cor do farol
+    if(p.ean==='7896000000165'&&l.id==='L08') vmd=0;           // mussarela sem giro na Tradição
+    if(p.ean==='7896000000141'&&l.id==='L03') vmd=0;           // desodorante sem giro no Royal
+    let estDias=p.estDias*(0.5+h(l.id+p.ean)*1.2);
+    if(p.ean==='7896000000080'&&l.id==='L02') estDias=110;      // farinha encalhada no Máximo
+    if(p.ean==='7896000000066'&&l.id==='L09') estDias=95;      // macarrão cheio em Massangana
+    const estoque=Math.round(vmd*estDias);
+    const custo=+(p.custo*(0.97+h(l.id+'c'+p.ean)*0.06)).toFixed(2);
+    BASE[p.ean][l.id]={estoque,vmd:+vmd.toFixed(1),custo,preco:p.preco};
+  });
+});
+
+/* Mensagens recebidas no WhatsApp exclusivo (hoje) */
+const HOJE='27/08/2026';
+const MENSAGENS = [
+  {id:'m1',forn:'f1',hora:'06:42',tipo:'texto',origem:'lista',status:'extraida',
+   texto:`🔥 OFERTAS DA SEMANA – NORDESTÃO ATACAREJO 🔥
+Válido até 29/08 ou enquanto durar o estoque
+
+▪️ Óleo de Soja Girassol Dourado 900ml – R$ 6,19 (mín. 50 cx / cx c/20)
+▪️ Arroz Campo Verde T1 5kg – R$ 20,90 (mín. 40 fardos c/6)
+▪️ Açúcar Cristal Engenho Novo 1kg – R$ 3,79 (mín. 150 fd c/10)
+▪️ Feijão Carioca Sertão 1kg – R$ 6,55 (mín. 50 fd c/10)
+
+Pedidos pelo (81) 9xxxx-1111 – entrega em 48h 🚚`,
+   itens:[
+    {ean:'7896000000011',descOrig:'Óleo de Soja Girassol Dourado 900ml',custo:6.19,qtdMinEmb:50,emb:20,unEmb:'cx',validade:'29/08/2026',conf:'alta'},
+    {ean:'7896000000028',descOrig:'Arroz Campo Verde T1 5kg',custo:20.90,qtdMinEmb:40,emb:6,unEmb:'fd',validade:'29/08/2026',conf:'alta'},
+    {ean:'7896000000035',descOrig:'Açúcar Cristal Engenho Novo 1kg',custo:3.79,qtdMinEmb:150,emb:10,unEmb:'fd',validade:'29/08/2026',conf:'alta'},
+    {ean:'7896000000042',descOrig:'Feijão Carioca Sertão 1kg',custo:6.55,qtdMinEmb:50,emb:10,unEmb:'fd',validade:'29/08/2026',conf:'alta'},
+   ]},
+  {id:'m2',forn:'f3',hora:'07:15',tipo:'planilha',origem:'direto',status:'conferir',anexo:'Lista_300_quinzena2_ago.xlsx',
+   texto:`Bom dia! Segue a lista da quinzena (vigência 27/08 a 10/09). Os códigos são os nossos — quem já tem cadastro conosco pode pedir direto pelo televendas.`,
+   itens:[
+    {ean:'7896000000059',descOrig:'CAFE SERRA ALTA TM 250G (cód. 40217)',custo:11.90,qtdMinEmb:30,emb:20,unEmb:'cx',validade:'10/09/2026',conf:'alta'},
+    {ean:'7896000000066',descOrig:'MACARRAO MASSA FINA ESPAG 500G (cód. 40388)',custo:2.85,qtdMinEmb:100,emb:20,unEmb:'fd',validade:'10/09/2026',conf:'alta'},
+    {ean:'7896000000080',descOrig:'FARINHA TRIGO MOINHO REAL 1KG (cód. 41002)',custo:3.99,qtdMinEmb:60,emb:10,unEmb:'fd',validade:'10/09/2026',conf:'media',obs:'Casado por descrição — lista não traz EAN'},
+    {ean:null,descOrig:'AZEITE EXTRA VIRGEM OLIVA DOURADA 500ML (cód. 43310)',custo:24.90,qtdMinEmb:6,emb:12,unEmb:'cx',validade:'10/09/2026',conf:'baixa',obs:'Não encontrado na base da rede'},
+   ]},
+  {id:'m3',forn:'f2',hora:'08:03',tipo:'texto',origem:'grupo',grupo:'Sol Nascente – Ofertas',captadoPor:'Carlos Henrique',captadoEm:'08:06',status:'extraida',
+   texto:`Bom dia Rende Mais! 🍻 Promo de fim de mês, só até sexta:
+
+Refri Guaramix Cola 2L – 5,49 (mín 150 fd de 6)
+Cerveja Litoral Pilsen lt 350 – 2,79 a caixa c/12, mínimo 600 cx
+Energético Volt 2L – 6,90 (mín 10 fd de 6) — lançamento!
+
+Pagamento 21 dias. Entrega no dia seguinte.`,
+   itens:[
+    {ean:'7896000000097',descOrig:'Refri Guaramix Cola 2L',custo:5.49,qtdMinEmb:150,emb:6,unEmb:'fd',validade:'29/08/2026',conf:'alta'},
+    {ean:'7896000000103',descOrig:'Cerveja Litoral Pilsen lt 350',custo:2.79,qtdMinEmb:600,emb:12,unEmb:'cx',validade:'29/08/2026',conf:'alta'},
+    {ean:null,descOrig:'Energético Volt 2L',custo:6.90,qtdMinEmb:10,emb:6,unEmb:'fd',validade:'29/08/2026',conf:'alta',obs:'Item novo — não trabalhamos'},
+   ]},
+  {id:'m4',forn:'f4',hora:'09:20',tipo:'imagem',origem:'grupo',grupo:'MEGA ATACADO – Clientes VIP',captadoPor:'Carlos Henrique',captadoEm:'09:24',status:'conferir',anexo:'encarte_mega_semana35.jpg',
+   texto:`Encarte da semana 👆 Preços válidos até 02/09. Qualquer dúvida chama aqui.`,
+   itens:[
+    {ean:'7896000000110',descOrig:'Sabão em pó Brilho Total 1kg',custo:8.69,qtdMinEmb:80,emb:12,unEmb:'cx',validade:'02/09/2026',conf:'alta'},
+    {ean:'7896000000127',descOrig:'Detergente Limpa Já 500ml',custo:1.69,qtdMinEmb:100,emb:24,unEmb:'cx',validade:'02/09/2026',conf:'alta'},
+    {ean:'7896000000134',descOrig:'Papel higiênico Macio 12 rolos',custo:13.90,qtdMinEmb:120,emb:4,unEmb:'fd',validade:'02/09/2026',conf:'alta'},
+    {ean:'7896000000141',descOrig:'Desodorante aerosol Fresh 150ml',custo:8.99,qtdMinEmb:60,emb:12,unEmb:'cx',validade:'02/09/2026',conf:'baixa',obs:'Quantidade mínima ilegível na imagem — assumido 60 cx'},
+    {ean:null,descOrig:'Amaciante concentrado Nuvem 2L',custo:9.90,qtdMinEmb:10,emb:6,unEmb:'cx',validade:'02/09/2026',conf:'media',obs:'Não encontrado na base da rede'},
+   ]},
+  {id:'m5',forn:'f5',hora:'10:05',tipo:'texto',origem:'direto',status:'extraida',
+   texto:`Oi Fernanda, tudo bem? Tabela especial pra essa semana:
+- Margarina Cremosa Sol 500g: R$ 4,85 (mín 60 cx c/12)
+- Mussarela peça: R$ 29,90/kg (mín 300 kg)
+- Leite condensado Vale Doce 395g: R$ 5,20 (mín 60 cx c/27)
+Válido até 30/08. Abraço!`,
+   itens:[
+    {ean:'7896000000158',descOrig:'Margarina Cremosa Sol 500g',custo:4.85,qtdMinEmb:60,emb:12,unEmb:'cx',validade:'30/08/2026',conf:'alta'},
+    {ean:'7896000000165',descOrig:'Mussarela peça (kg)',custo:29.90,qtdMinEmb:300,emb:1,unEmb:'kg',validade:'30/08/2026',conf:'alta'},
+    {ean:'7896000000073',descOrig:'Leite condensado Vale Doce 395g',custo:5.20,qtdMinEmb:60,emb:27,unEmb:'cx',validade:'30/08/2026',conf:'alta'},
+   ]},
+  {id:'m6',forn:'f1',hora:'11:48',tipo:'texto',origem:'lista',status:'pendente',
+   texto:`Cotação especial de fim de mês 👇
+Leite em pó integral Vale Doce 400g – R$ 11,90 (mín 100 cx c/24). Só até amanhã!`,
+   itens:[
+    {ean:'7896000000172',descOrig:'Leite em pó integral Vale Doce 400g',custo:11.90,qtdMinEmb:100,emb:24,unEmb:'cx',validade:'28/08/2026',conf:'alta'},
+   ]},
+];
+
+MENSAGENS.splice(5,0,
+  {id:'m7',forn:'f6',hora:'10:40',tipo:'audio',origem:'grupo',grupo:'Ofertas Boa Vista – Clientes',unicaAudicao:true,duracao:'0:41',captadoPor:'Ana Paula Lima',captadoEm:'10:42',status:'conferir',
+   texto:`[transcrição do áudio] Bom dia pessoal, oferta de hoje só, viu? Açúcar Engenho Novo tá saindo a três e sessenta e nove o quilo, fechando duzentos fardos. E o refrigerante Guaramix dois litros a cinco e trinta e nove, mínimo de cem fardos. Só até as cinco da tarde. Valeu!`,
+   itens:[
+    {ean:'7896000000035',descOrig:'"açúcar Engenho Novo… três e sessenta e nove o quilo, fechando duzentos fardos"',custo:3.69,qtdMinEmb:200,emb:10,unEmb:'fd',validade:'27/08/2026 17h',conf:'media',obs:'Ouvido em áudio de única audição — pedir confirmação por escrito antes de fechar'},
+    {ean:'7896000000097',descOrig:'"refrigerante Guaramix dois litros a cinco e trinta e nove, mínimo de cem fardos"',custo:5.39,qtdMinEmb:100,emb:6,unEmb:'fd',validade:'27/08/2026 17h',conf:'media',obs:'Ouvido em áudio de única audição — pedir confirmação por escrito antes de fechar'},
+   ]}
+);
+
+/* Parâmetros do farol (ajustáveis na aba Parâmetros) */
+const PARAM = {
+  diasAlvo:21,        // cobertura-alvo do pedido (VMD 90d × dias) — mesma regra da sugestão de compra
+  diasVerde:45,       // até aqui, a quantidade mínima "vende bem" → verde
+  diasAmarelo:90,     // entre verde e aqui → amarelo; acima → vermelho
+  economiaMin:3,      // % mínimo abaixo do último custo para valer a pena
+  arredondaEmb:true,  // arredonda quantidade por loja para embalagem fechada
+};
+</script>
+<script>
+/* =========================== ESTADO =========================== */
+const S = { user:null, tab:'inbox', msgSel:'m1', open:{}, filtro:{secao:'todas',forn:'todos',cor:'todas',so:'',busca:''}, aprov:{}, txt:null };
+const AUDIT = [];
+const PROMOS = [];   // derivadas das mensagens
+let relogio = 0;
+const fmt = n => (n==null||isNaN(n))?'–':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtN = n => Math.round(n).toLocaleString('pt-BR');
+const pct = n => (n>0?'+':'')+n.toFixed(1).replace('.',',')+'%';
+const prod = ean => PRODUTOS.find(p=>p.ean===ean);
+const forn = id => FORNECEDORES.find(f=>f.id===id);
+const pessoa = id => PESSOAS.find(p=>p.id===id);
+const ini = n => n.split(' ').map(x=>x[0]).slice(0,2).join('');
+const agora = ()=>{ relogio++; const d=new Date(2026,7,27,12,0+Math.floor(relogio/2),(relogio*17)%60); return d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+function log(acao,det){ AUDIT.unshift({quando:HOJE+' '+agora(),quem:S.user?S.user.nome:'sistema',papel:S.user?S.user.papel:'',acao,det}); }
+function toast(t){ const e=document.getElementById('toast'); e.textContent=t; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'),2200); }
+
+function buildPromos(){
+  PROMOS.length=0;
+  MENSAGENS.forEach(m=>{
+    if(m.status==='pendente') return;
+    m.itens.forEach((it,i)=>{
+      const p=it.ean?prod(it.ean):null;
+      PROMOS.push({id:m.id+'-'+i,msg:m.id,forn:m.forn,ean:it.ean,desc:p?p.desc:it.descOrig,secao:p?p.secao:'Itens que não trabalhamos',
+        descOrig:it.descOrig,custo:it.custo,qtdMinEmb:it.qtdMinEmb,emb:it.emb,unEmb:it.unEmb,validade:it.validade,conf:it.conf,obs:it.obs||'',
+        decisao:'pendente',escolha:{},resp:null,quando:null,motivo:''});
+    });
+  });
+}
+function extracaoOk(pr){ const m=MENSAGENS.find(x=>x.id===pr.msg); return !!m.conferidoPor || (m.status==='extraida' && pr.conf!=='baixa'); }
+
+/* =========================== MOTOR DO FAROL =========================== */
+function analisar(pr){
+  const qtdMin=pr.qtdMinEmb*pr.emb;
+  const out={qtdMin,lojas:{},cores:{verde:0,amarelo:0,vermelho:0,novo:0},sugRede:0,custoMedio:null,economia:null};
+  if(!pr.ean){ LOJAS.forEach(l=>{out.lojas[l.id]={cor:'novo',motivo:'Item não cadastrado na rede'};out.cores.novo++;}); out.resumo='Produto que não trabalhamos — avaliar cadastro'; return out; }
+  const base=BASE[pr.ean]; const vmdRede=LOJAS.reduce((a,l)=>a+base[l.id].vmd,0);
+  let somaCusto=0,n=0;
+  LOJAS.forEach(l=>{
+    const b=base[l.id]; const econ=b.custo>0?(b.custo-pr.custo)/b.custo*100:0;
+    const rateio=vmdRede>0?qtdMin*b.vmd/vmdRede:0;
+    const dias=b.vmd>0?(b.estoque+rateio)/b.vmd:Infinity;
+    const cobertura=b.vmd>0?b.estoque/b.vmd:Infinity;
+    let sug=Math.max(0,b.vmd*PARAM.diasAlvo-b.estoque);
+    if(PARAM.arredondaEmb&&pr.emb>1) sug=Math.ceil(sug/pr.emb)*pr.emb; else sug=Math.ceil(sug);
+    let cor,motivo;
+    if(b.vmd===0){cor='vermelho';motivo='Sem giro nesta loja (VMD 0)';}
+    else if(econ<=0){cor='vermelho';motivo='Custo da oferta não é menor que o último custo';}
+    else if(econ<PARAM.economiaMin){cor='amarelo';motivo=`Economia pequena (${econ.toFixed(1)}% < ${PARAM.economiaMin}%)`;}
+    else if(dias<=PARAM.diasVerde){cor='verde';motivo=`Vende a parte dela do mínimo em ${Math.round(dias)} dias`;}
+    else if(dias<=PARAM.diasAmarelo){cor='amarelo';motivo=`Demora ${Math.round(dias)} dias para girar (estoque atual ${Math.round(cobertura)} dias)`;}
+    else {cor='vermelho';motivo=`Estoque alto: ${Math.round(cobertura)} dias de cobertura — levaria ${Math.round(dias)} dias`;}
+    out.lojas[l.id]={cor,motivo,estoque:b.estoque,vmd:b.vmd,custo:b.custo,preco:b.preco,econ,rateio,dias,cobertura,sug};
+    out.cores[cor]++; out.sugRede+=sug; somaCusto+=b.custo; n++;
+  });
+  out.custoMedio=somaCusto/n; out.economia=(out.custoMedio-pr.custo)/out.custoMedio*100; out.vmdRede=vmdRede;
+  out.diasMinRede=vmdRede>0?qtdMin/vmdRede:Infinity;
+  out.atingeMin=out.sugRede>=qtdMin;
+  if(out.cores.verde>=3&&out.cores.vermelho<=1) out.geral='verde';
+  else if(out.cores.vermelho>=4||out.economia<=0) out.geral='vermelho';
+  else out.geral='amarelo';
+  out.resumo = out.economia<=0 ? 'Custo igual ou acima do último — não compensa'
+    : out.atingeMin ? `Sugestão da rede (${fmtN(out.sugRede)} un) já cobre o mínimo de ${fmtN(qtdMin)} un`
+    : `Mínimo de ${fmtN(qtdMin)} un = ${Math.round(out.diasMinRede)} dias de venda da rede; sugestão de ${PARAM.diasAlvo} dias daria só ${fmtN(out.sugRede)} un`;
+  return out;
+}
+function corLabel(c){return {verde:'Verde · comprar',amarelo:'Amarelo · avaliar',vermelho:'Vermelho · não comprar',novo:'Não trabalhamos',cinza:'Sem parecer'}[c];}
+
+/* =========================== NAVEGAÇÃO =========================== */
+const TABS=[
+  {id:'inbox',t:'Caixa de entrada',ic:'💬',cnt:()=>MENSAGENS.filter(m=>m.status!=='extraida'&&!m.conferidoPor).length},
+  {id:'promos',t:'Promoções do dia',ic:'🏷️',cnt:()=>PROMOS.filter(p=>p.decisao==='pendente'&&p.ean).length},
+  {id:'pedido',t:'Pré-pedido',ic:'🧾',cnt:()=>PROMOS.filter(p=>p.decisao==='escolhida').length},
+  {id:'forn',t:'Fornecedores',ic:'🏭'},
+  {id:'trilha',t:'Trilha',ic:'🧭'},
+  {id:'param',t:'Parâmetros',ic:'⚙️'},
+];
+function render(){
+  const nav=document.getElementById('nav'), main=document.getElementById('main'), uc=document.getElementById('userchip');
+  if(!S.user){ nav.innerHTML=''; uc.innerHTML=''; document.getElementById('btnSair').classList.add('hide'); main.innerHTML=vLogin(); return; }
+  document.getElementById('btnSair').classList.remove('hide');
+  uc.innerHTML=`<span class="avatar">${ini(S.user.nome)}</span><span class="small"><b>${S.user.nome}</b><br><span style="opacity:.8">${S.user.cargo}</span></span>`;
+  nav.innerHTML=TABS.map(t=>{const c=t.cnt?t.cnt():0;return `<button class="${S.tab===t.id?'on':''}" onclick="go('${t.id}')">${t.ic} ${t.t}${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('');
+  main.innerHTML={inbox:vInbox,promos:vPromos,pedido:vPedido,forn:vForn,trilha:vTrilha,param:vParam}[S.tab]();
+}
+function go(t){S.tab=t;render();window.scrollTo(0,0);}
+function entrar(id){S.user=pessoa(id); if(S.user.papel==='comprador') S.filtro.so='minhas'; log('Entrou no app',S.user.cargo); S.tab='inbox'; render();}
+function sair(){log('Saiu do app','');S.user=null;render();}
+
+/* =========================== LOGIN =========================== */
+function vLogin(){
+  return `<div class="login"><div class="card">
+    <h2>Radar de Ofertas</h2><p class="muted">Promoções que os fornecedores mandam no WhatsApp, em um só lugar — com parecer loja a loja e pré-pedido.</p>
+    <p class="small muted">Protótipo com dados fictícios. Escolha quem você é para ver o app com as permissões desse papel:</p>
+    <div class="who">${PESSOAS.map(p=>`<button class="btn" onclick="entrar('${p.id}')"><span class="avatar">${ini(p.nome)}</span><span>${p.nome}<small>${p.cargo}</small></span></button>`).join('')}</div>
+    <p class="note" style="text-align:left">No app real o acesso é o mesmo usuário/PIN do Data Crítica e do Campanhas.</p>
+  </div></div>`;
+}
+
+/* =========================== CAIXA DE ENTRADA =========================== */
+function vInbox(){
+  const m=MENSAGENS.find(x=>x.id===S.msgSel)||MENSAGENS[0];
+  const lista=MENSAGENS.map(x=>{const f=forn(x.forn);const st=x.conferidoPor?['t-verde','conferida']:x.status==='extraida'?['t-verde','extraída']:x.status==='conferir'?['t-amarelo','conferir']:['t-cinza','aguardando'];
+    return `<div class="msg ${x.id===m.id?'on':''}" onclick="S.msgSel='${x.id}';render()"><div class="h"><b>${f.nome}</b><span class="small muted">${x.hora}</span></div>
+    <div class="prev">${x.tipo==='audio'?'🎤 áudio '+x.duracao+(x.unicaAudicao?' · única audição':'')+' · ':x.tipo==='texto'?'':'📎 '+x.anexo+' · '}${x.texto.split('\n')[0]}</div>
+    <div style="margin-top:5px;display:flex;gap:6px;align-items:center"><span class="tag ${st[0]}">${st[1]}</span><span class="small muted">${x.itens.length} ${x.itens.length===1?'item':'itens'} · ${x.tipo}</span>${x.origem==='grupo'?`<span class="pill" title="Veio de grupo: compartilhado para o app">👥 grupo</span>`:x.origem==='lista'?`<span class="pill">📣 lista</span>`:''}</div></div>`}).join('');
+  return `<div class="grid g4" style="margin-bottom:14px">
+    ${kpi(MENSAGENS.length,'mensagens hoje')}${kpi(FORNECEDORES.length,'fornecedores ativos')}${kpi(PROMOS.length,'ofertas extraídas')}${kpi(MENSAGENS.filter(x=>x.status!=='extraida'&&!x.conferidoPor).length,'aguardando conferência')}
+  </div>
+  <div class="inbox"><div><div class="toolbar"><h3 style="margin:0">Recebidas em ${HOJE}</h3><span class="sp"></span><button class="btn sm" onclick="toast('No app real, o webhook do WhatsApp entrega a mensagem sozinho')">↻</button></div><div class="msglist">${lista}</div></div>
+  <div>${vMsgDetalhe(m)}</div></div>`;
+}
+function kpi(v,l){return `<div class="card kpi"><span class="v">${v}</span><span class="l">${l}</span></div>`}
+function vMsgDetalhe(m){
+  const f=forn(m.forn); const comp=pessoa(f.comprador);
+  const podeConferir = S.user.papel==='gestor' || (S.user.papel==='comprador'&&S.user.id===f.comprador);
+  const rows=m.itens.map((it,i)=>{const p=it.ean?prod(it.ean):null; const cc={alta:'t-verde',media:'t-amarelo',baixa:'t-vermelho'}[it.conf];
+    const edit=podeConferir&&!m.conferidoPor&&m.status!=='pendente';
+    return `<tr><td><div class="small mono muted">${it.descOrig}</div><b>${p?p.desc:'<span class="tag t-novo">não trabalhamos</span> '+it.descOrig}</b>${it.obs?`<div class="small muted">⚠ ${it.obs}</div>`:''}</td>
+      <td class="num">${edit?`<input class="q" type="number" step="0.01" value="${it.custo}" onchange="editItem('${m.id}',${i},'custo',this.value)">`:'R$ '+fmt(it.custo)}</td>
+      <td class="num">${edit?`<input class="q" type="number" value="${it.qtdMinEmb}" onchange="editItem('${m.id}',${i},'qtdMinEmb',this.value)">`:it.qtdMinEmb} ${it.unEmb}${it.emb>1?` <span class="small muted">(c/${it.emb})</span>`:''}</td>
+      <td class="small">${it.validade}</td><td><span class="tag ${cc}">${it.conf}</span></td></tr>`}).join('');
+  let acao='';
+  if(m.status==='pendente') acao=`<div class="alert info">Mensagem recebida e ainda não lida pela IA (no app real isso leva alguns segundos). <button class="btn a sm" onclick="extrair('${m.id}')">Extrair agora</button></div>`;
+  else if(m.tipo==='audio'&&m.unicaAudicao) acao=`<div class="alert warn">Preço ouvido em áudio de única audição não tem registro escrito. Antes de fechar, peça a confirmação — o app monta a mensagem e registra quem pediu.${m.confirmacaoPedida?` <b>Confirmação pedida por ${m.confirmacaoPedida} às ${m.confirmacaoEm}.</b>`:''}
+     <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${!m.confirmacaoPedida&&podeConferir?`<button class="btn a sm" onclick="pedirConfirmacao('${m.id}')">✉ Pedir confirmação por escrito</button>`:''}${podeConferir&&!m.conferidoPor?`<button class="btn ok sm" onclick="conferir('${m.id}')">✔ Confirmar extração mesmo assim</button>`:''}</div></div>`+(m.conferidoPor?`<div class="alert ok" style="margin-top:8px">Extração conferida por <b>${m.conferidoPor}</b> às ${m.conferidoEm}. Os itens já estão em <a href="#" onclick="go('promos');return false">Promoções do dia</a>.</div>`:'');
+  else if(m.conferidoPor) acao=`<div class="alert ok">Extração conferida por <b>${m.conferidoPor}</b> às ${m.conferidoEm}. Os itens já estão em <a href="#" onclick="go('promos');return false">Promoções do dia</a>.</div>`;
+  else if(podeConferir) acao=`<div class="alert ${m.status==='conferir'?'warn':'info'}">${m.status==='conferir'?'Há itens com leitura de confiança média/baixa. Confira (ou corrija custo e mínimo na tabela) e confirme — a confirmação fica registrada no seu nome.':'Leitura com confiança alta. Confirme para registrar a conferência no seu nome.'}
+     <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ok sm" onclick="conferir('${m.id}')">✔ Confirmar extração</button><button class="btn sm" onclick="toast('No app real abre o item para casar com outro EAN da base')">Corrigir casamento de produto</button></div></div>`;
+  else acao=`<div class="alert info">Conferência é responsabilidade de <b>${comp.nome}</b> (comprador do fornecedor) ou do Gestor.</div>`;
+  return `<div class="card"><div class="toolbar" style="margin-bottom:8px"><div><h3 style="margin:0">${f.nome}</h3><span class="small muted">${f.whatsapp} · ${f.canal} · comprador responsável: <b>${comp.nome}</b></span></div><span class="sp"></span><span class="small muted">${HOJE} ${m.hora}</span></div>
+   ${m.origem==='grupo'?`<div class="alert info" style="margin-bottom:8px">👥 Veio do grupo <b>${m.grupo}</b> — compartilhado para o app por <b>${m.captadoPor}</b> às ${m.captadoEm} (Compartilhar → Radar de Ofertas, no celular do número exclusivo).</div>`:m.origem==='lista'?`<div class="small muted" style="margin-bottom:6px">📣 Lista de transmissão do fornecedor — chegou direto no número exclusivo.</div>`:''}
+   ${m.tipo==='audio'?`<div class="attach" style="margin:0 0 8px;border:1px solid var(--vermelho)"><span class="ic" style="background:var(--vermelho)">🎤</span><div><b>Áudio ${m.duracao}${m.unicaAudicao?' · única audição':''}</b><div class="small muted">${m.unicaAudicao?'Não dá para reencaminhar nem reouvir. Transcrito pelo app enquanto '+m.captadoPor+' ouvia; a transcrição abaixo é a única cópia.':'Transcrito automaticamente.'}</div></div></div>`:''}
+   <div class="bubble">${m.texto}<span class="ts">${m.hora} ✓✓</span></div>
+   ${m.anexo&&m.tipo!=='audio'?`<div class="attach"><span class="ic">${m.tipo==='imagem'?'JPG':'XLSX'}</span><div><b>${m.anexo}</b><div class="small muted">${m.tipo==='imagem'?'Encarte lido por IA (visão) — tabela abaixo':'Planilha lida coluna a coluna — códigos do fornecedor casados por descrição'}</div></div></div>`:''}
+   <div class="section-h"><h3>Itens extraídos</h3><span class="ln"></span><span class="small muted">${m.itens.length} itens</span></div>
+   <div class="scroll"><table class="tbl"><thead><tr><th>Como veio → produto da base</th><th class="num">Custo</th><th class="num">Mínimo</th><th>Válido até</th><th>Leitura</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div style="margin-top:10px">${acao}</div></div>`;
+}
+function extrair(id){const m=MENSAGENS.find(x=>x.id===id); toast('IA lendo a mensagem…'); setTimeout(()=>{m.status='extraida'; buildPromos(); log('IA extraiu itens',`${forn(m.forn).nome}: ${m.itens.length} item(ns)`); render(); toast(`${m.itens.length} item lido — vá em Promoções do dia`)},900);}
+function pedirConfirmacao(id){const m=MENSAGENS.find(x=>x.id===id);const f=forn(m.forn);const txt=`Oi! Confirmando por escrito a oferta do áudio de hoje:\n`+m.itens.map(it=>`• ${(it.ean?prod(it.ean).desc:it.descOrig)} — R$ ${fmt(it.custo)} (mín. ${it.qtdMinEmb} ${it.unEmb} c/${it.emb}), válido até ${it.validade}`).join('\n')+`\nPode confirmar? Obrigada — Rende Mais`;m.confirmacaoPedida=S.user.nome;m.confirmacaoEm=agora();log('Pediu confirmação por escrito',`${f.nome} (áudio de única audição) · ${m.itens.length} itens`);render();alert('Mensagem pronta para enviar ao fornecedor pelo número exclusivo:\n\n'+txt);}
+function conferir(id){const m=MENSAGENS.find(x=>x.id===id); m.conferidoPor=S.user.nome; m.conferidoEm=agora(); log('Conferiu extração',`${forn(m.forn).nome} · ${m.itens.length} itens`); render(); toast('Conferência registrada no seu nome');}
+function editItem(mid,i,campo,val){const m=MENSAGENS.find(x=>x.id===mid); const it=m.itens[i]; const antes=it[campo]; it[campo]=+val; const pr=PROMOS.find(p=>p.id===mid+'-'+i); if(pr) pr[campo]=+val; log('Corrigiu item extraído',`${it.descOrig}: ${campo} ${antes} → ${val}`); toast('Correção registrada');}
+
+/* =========================== PROMOÇÕES DO DIA =========================== */
+function promosVisiveis(){
+  const F=S.filtro;
+  return PROMOS.filter(p=>{
+    if(F.forn!=='todos'&&p.forn!==F.forn) return false;
+    if(F.secao!=='todas'&&p.secao!==F.secao) return false;
+    if(F.busca&&!p.desc.toLowerCase().includes(F.busca.toLowerCase())) return false;
+    if(F.so==='minhas'&&S.user.papel==='comprador'){ const f=forn(p.forn); if(f.comprador!==S.user.id && !(S.user.secoes||[]).includes(p.secao) && p.ean) return false; }
+    if(F.cor!=='todas'){ const a=analisar(p); if(F.cor==='novo'?p.ean:(a.geral!==F.cor)) return false; }
+    return true;
+  });
+}
+function vPromos(){
+  const secoes=[...new Set(PROMOS.map(p=>p.secao))].sort((a,b)=>a.startsWith('Itens')?1:b.startsWith('Itens')?-1:a.localeCompare(b));
+  const vis=promosVisiveis();
+  const tot={verde:0,amarelo:0,vermelho:0,novo:0}; PROMOS.forEach(p=>{const a=analisar(p); if(!p.ean)tot.novo++; else tot[a.geral]++;});
+  const F=S.filtro;
+  const head=`<div class="grid g4" style="margin-bottom:14px">
+    <div class="card kpi"><span class="v" style="color:var(--verde)">${tot.verde}</span><span class="l">verdes · comprar</span></div>
+    <div class="card kpi"><span class="v" style="color:var(--amarelo)">${tot.amarelo}</span><span class="l">amarelas · avaliar</span></div>
+    <div class="card kpi"><span class="v" style="color:var(--vermelho)">${tot.vermelho}</span><span class="l">vermelhas · não comprar</span></div>
+    <div class="card kpi"><span class="v" style="color:var(--novo)">${tot.novo}</span><span class="l">itens que não trabalhamos</span></div></div>
+  <div class="toolbar">
+    <input type="text" placeholder="Buscar produto…" value="${F.busca}" oninput="S.filtro.busca=this.value;render()" style="min-width:200px">
+    <select onchange="S.filtro.forn=this.value;render()"><option value="todos">Todos os fornecedores</option>${FORNECEDORES.map(f=>`<option value="${f.id}" ${F.forn===f.id?'selected':''}>${f.nome}</option>`).join('')}</select>
+    <select onchange="S.filtro.cor=this.value;render()"><option value="todas">Todas as cores</option>${['verde','amarelo','vermelho','novo'].map(c=>`<option value="${c}" ${F.cor===c?'selected':''}>${corLabel(c)}</option>`).join('')}</select>
+    ${S.user.papel==='comprador'?`<label class="chip ${F.so==='minhas'?'on':''}" onclick="S.filtro.so=S.filtro.so==='minhas'?'':'minhas';render()">Só as minhas seções</label>`:''}
+    <span class="sp"></span>
+    <div class="legend"><span><i style="background:var(--verde)"></i>comprar</span><span><i style="background:var(--amarelo)"></i>avaliar</span><span><i style="background:var(--vermelho)"></i>não comprar</span><span><i style="background:var(--novo)"></i>não trabalhamos</span></div>
+  </div>
+  <div class="chips" style="margin-bottom:6px"><span class="chip ${F.secao==='todas'?'on':''}" onclick="S.filtro.secao='todas';render()">Todas as seções</span>${secoes.map(s=>`<span class="chip ${F.secao===s?'on':''}" onclick="S.filtro.secao='${s}';render()">${s} <span class="muted">${PROMOS.filter(p=>p.secao===s).length}</span></span>`).join('')}</div>`;
+  if(!vis.length) return head+`<div class="card muted">Nenhuma promoção com esse filtro.</div>`;
+  let html=head;
+  secoes.forEach(s=>{const ps=vis.filter(p=>p.secao===s); if(!ps.length) return;
+    html+=`<div class="section-h"><h3>${s}</h3><span class="ln"></span><span class="small muted">${ps.length} ${ps.length===1?'oferta':'ofertas'}</span></div>`+ps.map(vPromo).join('');
+  });
+  return html;
+}
+function vPromo(p){
+  const a=analisar(p); const f=forn(p.forn); const open=S.open[p.id]; const ok=extracaoOk(p);
+  const farol=LOJAS.map(l=>{const x=a.lojas[l.id];return `<span class="f f-${x.cor}" title="${l.nome}: ${x.motivo}">${l.id}</span>`}).join('');
+  const st=p.decisao==='escolhida'?`<span class="tag t-verde">✔ escolhida</span>`:p.decisao==='descartada'?`<span class="tag t-cinza">descartada</span>`:p.decisao==='avaliar'?`<span class="tag t-novo">para avaliar cadastro</span>`:!ok?`<span class="tag t-amarelo">aguardando conferência</span>`:`<span class="tag t-${p.ean?a.geral:'novo'}">${corLabel(p.ean?a.geral:'novo')}</span>`;
+  const delta=p.ean?`<span class="${a.economia>0?'delta-ok':'delta-no'}">${pct(-a.economia)}</span> <span class="small muted">vs último custo médio R$ ${fmt(a.custoMedio)}</span>`:`<span class="small muted">sem custo de referência</span>`;
+  return `<div class="promo ${p.decisao==='escolhida'?'sel':''} ${p.decisao==='descartada'?'desc':''}">
+    <div class="row" onclick="S.open['${p.id}']=!S.open['${p.id}'];render()">
+      <div class="d"><b>${p.desc}</b><span class="small muted">${f.nome} · até ${p.validade}</span></div>
+      <div><span class="price">R$ ${fmt(p.custo)}</span><div class="small">${delta}</div></div>
+      <div><b>${p.qtdMinEmb} ${p.unEmb}</b> <span class="small muted">${p.emb>1?`= ${fmtN(a.qtdMin)} un`:'mínimo'}</span><div class="small muted">${p.ean?`${Math.round(a.diasMinRede)} dias de venda da rede`:''}</div></div>
+      <div class="farol">${farol}</div>
+      <div>${st}${p.resp?`<div class="resp" style="margin-top:4px"><span class="avatar">${ini(p.resp)}</span>${p.resp}</div>`:''}</div>
+      <div><button class="btn sm ghost">${open?'▲':'▼'}</button></div>
+    </div>${open?vPromoDet(p,a):''}</div>`;
+}
+function vPromoDet(p,a){
+  const f=forn(p.forn); const ok=extracaoOk(p);
+  const podeDecidir = ok && (S.user.papel==='gestor' || (S.user.papel==='comprador' && (f.comprador===S.user.id || (S.user.secoes||[]).includes(p.secao))));
+  if(!p.ean){
+    return `<div class="det"><div class="alert info"><b>Não trabalhamos este item.</b> Como veio: <span class="mono">${p.descOrig}</span>. ${p.obs?p.obs+'. ':''}Custo R$ ${fmt(p.custo)}, mínimo ${p.qtdMinEmb} ${p.unEmb} c/${p.emb}.</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${p.decisao==='pendente'&&podeDecidir?`<button class="btn a sm" onclick="decidir('${p.id}','avaliar')">Sinalizar para avaliação de cadastro</button><button class="btn sm" onclick="descartar('${p.id}')">Descartar</button>`:`<span class="small muted">${p.decisao!=='pendente'?`Decisão: ${p.decisao} por ${p.resp} às ${p.quando}${p.motivo?' — '+p.motivo:''}`:'Aguardando conferência ou decisão do comprador responsável'}</span>`}</div></div>`;
+  }
+  const boxes=LOJAS.map(l=>{const x=a.lojas[l.id]; const q=p.escolha[l.id]??(p.decisao==='pendente'?(x.cor==='vermelho'?0:x.sug):0);
+    const editavel=podeDecidir&&p.decisao!=='descartada' || (S.user.papel==='gerente'&&S.user.loja===l.id);
+    return `<div class="storebox" style="border-left:4px solid var(--${x.cor})"><div class="h"><b>${l.id} ${l.nome}</b><span class="tag t-${x.cor}">${x.cor}</span></div>
+      <div class="m"><span>Estoque</span><b>${fmtN(x.estoque)} un · ${isFinite(x.cobertura)?Math.round(x.cobertura)+' d':'—'}</b><span>VMD 90d</span><b>${x.vmd.toFixed(1)}/dia</b><span>Último custo</span><b>R$ ${fmt(x.custo)} <span class="${x.econ>0?'delta-ok':'delta-no'}">${pct(-x.econ)}</span></b><span>Sugestão ${PARAM.diasAlvo}d</span><b>${fmtN(x.sug)} un</b><span>Parte do mínimo</span><b>${fmtN(x.rateio)} un → ${isFinite(x.dias)?Math.round(x.dias)+' d':'—'}</b></div>
+      <div class="small muted" style="margin-top:4px">${x.motivo}</div>
+      <div class="q">Pedir: <input class="q" type="number" min="0" step="${p.emb}" value="${q}" ${editavel?'':'disabled'} data-loja="${l.id}" data-promo="${p.id}" oninput="somaEscolha('${p.id}')"> un ${p.emb>1?`<span class="muted">(${p.unEmb} c/${p.emb})</span>`:''}</div></div>`}).join('');
+  const total=LOJAS.reduce((s,l)=>s+(p.escolha[l.id]??(p.decisao==='pendente'?(a.lojas[l.id].cor==='vermelho'?0:a.lojas[l.id].sug):0)),0);
+  let rodape='';
+  if(p.decisao==='pendente'&&podeDecidir) rodape=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+      <span id="soma-${p.id}">${somaTxt(p,a,total)}</span><span class="sp" style="flex:1"></span>
+      <button class="btn sm" onclick="completarMin('${p.id}')">Completar mínimo pelo giro</button>
+      <button class="btn ok sm" onclick="escolher('${p.id}')">✔ Escolher esta promoção</button>
+      <button class="btn sm" onclick="descartar('${p.id}')">✖ Descartar</button></div>`;
+  else if(p.decisao==='pendente'&&S.user.papel==='gerente') rodape=`<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><span class="small muted">Você pode sugerir a quantidade da sua loja; quem decide é o comprador ${pessoa(f.comprador).nome}.</span><span class="sp" style="flex:1"></span><button class="btn a sm" onclick="sugerirLoja('${p.id}')">Sugerir quantidade da minha loja</button></div>`;
+  else if(p.decisao==='pendente') rodape=`<div class="small muted" style="margin-top:10px">${ok?`Decisão cabe a <b>${pessoa(f.comprador).nome}</b> (comprador de ${f.nome}) ou ao Gestor.`:'Extração ainda não conferida na Caixa de entrada — a decisão fica bloqueada até lá.'}</div>`;
+  else rodape=`<div class="alert ${p.decisao==='escolhida'?'ok':'info'}" style="margin-top:10px">${p.decisao==='escolhida'?`Escolhida por <b>${p.resp}</b> às ${p.quando} — ${fmtN(total)} un para ${Object.values(p.escolha).filter(v=>v>0).length} lojas (R$ ${fmt(total*p.custo)}). ${p.sugLoja?'Sugestões de loja: '+p.sugLoja:''}`:`Descartada por <b>${p.resp}</b> às ${p.quando}${p.motivo?' — motivo: '+p.motivo:''}`} ${podeDecidir?`<button class="btn sm" style="margin-left:8px" onclick="reabrir('${p.id}')">Reabrir</button>`:''}</div>`;
+  return `<div class="det"><div class="alert ${a.geral==='verde'?'ok':a.geral==='amarelo'?'warn':'err'}"><b>Parecer da rede:</b> ${a.resumo}. Custo médio atual R$ ${fmt(a.custoMedio)} → oferta R$ ${fmt(p.custo)} (${pct(-a.economia)}). ${a.cores.verde} verde · ${a.cores.amarelo} amarelo · ${a.cores.vermelho} vermelho.</div>
+    <div class="grid g3" style="margin-top:10px">${boxes}</div>${rodape}
+    <div class="note">Como veio na mensagem: <span class="mono">${p.descOrig}</span> · leitura ${p.conf}${p.obs?' · '+p.obs:''}</div></div>`;
+}
+function lerEscolha(id){const o={};document.querySelectorAll(`input[data-promo="${id}"]`).forEach(i=>o[i.dataset.loja]=Math.max(0,parseInt(i.value)||0));return o;}
+function somaTxt(p,a,total){const falta=a.qtdMin-total;return falta>0?`<span class="delta-no">Total ${fmtN(total)} un — faltam ${fmtN(falta)} para o mínimo de ${fmtN(a.qtdMin)}</span>`:`<span class="delta-ok">Total ${fmtN(total)} un ≥ mínimo ${fmtN(a.qtdMin)} · R$ ${fmt(total*p.custo)}</span>`;}
+function somaEscolha(id){const p=PROMOS.find(x=>x.id===id);const a=analisar(p);const e=lerEscolha(id);const t=Object.values(e).reduce((s,v)=>s+v,0);const el=document.getElementById('soma-'+id);if(el)el.innerHTML=somaTxt(p,a,t);}
+function completarMin(id){const p=PROMOS.find(x=>x.id===id);const a=analisar(p);const e=lerEscolha(id);let t=Object.values(e).reduce((s,v)=>s+v,0);let falta=a.qtdMin-t;if(falta<=0){toast('O mínimo já está coberto');return;}
+  const elig=LOJAS.filter(l=>a.lojas[l.id].cor!=='vermelho'&&a.lojas[l.id].vmd>0);const vm=elig.reduce((s,l)=>s+a.lojas[l.id].vmd,0);
+  elig.forEach(l=>{let add=falta*a.lojas[l.id].vmd/vm;if(p.emb>1)add=Math.ceil(add/p.emb)*p.emb;else add=Math.ceil(add);e[l.id]+=add;});
+  document.querySelectorAll(`input[data-promo="${id}"]`).forEach(i=>i.value=e[i.dataset.loja]);somaEscolha(id);toast('Diferença distribuída pelo giro das lojas verdes/amarelas');}
+function escolher(id){const p=PROMOS.find(x=>x.id===id);const a=analisar(p);const e=lerEscolha(id);const t=Object.values(e).reduce((s,v)=>s+v,0);
+  if(t<a.qtdMin&&!confirm(`Total ${fmtN(t)} un fica abaixo do mínimo de ${fmtN(a.qtdMin)} un exigido pelo fornecedor. Escolher mesmo assim (o gestor verá o alerta)?`))return;
+  p.escolha=e;p.decisao='escolhida';p.resp=S.user.nome;p.quando=agora();p.abaixoMin=t<a.qtdMin;delete S.aprov[p.forn];
+  log('Escolheu promoção',`${p.desc} · ${forn(p.forn).nome} · ${fmtN(t)} un (${LOJAS.filter(l=>e[l.id]>0).map(l=>l.id+':'+e[l.id]).join(', ')})`);render();toast('Promoção escolhida — está no pré-pedido');}
+function descartar(id){const p=PROMOS.find(x=>x.id===id);const m=prompt('Motivo do descarte (fica na trilha):','Custo não compensa');if(m===null)return;p.decisao='descartada';p.resp=S.user.nome;p.quando=agora();p.motivo=m;log('Descartou promoção',`${p.desc} · ${forn(p.forn).nome} — ${m}`);render();}
+function decidir(id,d){const p=PROMOS.find(x=>x.id===id);p.decisao=d;p.resp=S.user.nome;p.quando=agora();log('Sinalizou item novo para avaliação de cadastro',`${p.descOrig} · ${forn(p.forn).nome} · R$ ${fmt(p.custo)}`);render();toast('Item sinalizado — aparece no pré-pedido como "para avaliar"');}
+function reabrir(id){const p=PROMOS.find(x=>x.id===id);log('Reabriu decisão',`${p.desc} (era: ${p.decisao} por ${p.resp})`);p.decisao='pendente';p.resp=null;p.motivo='';p.escolha={};delete S.aprov[p.forn];render();}
+function sugerirLoja(id){const p=PROMOS.find(x=>x.id===id);const e=lerEscolha(id);const q=e[S.user.loja];p.sugLoja=(p.sugLoja?p.sugLoja+' · ':'')+`${S.user.loja} ${q} un (${S.user.nome})`;log('Sugeriu quantidade da loja',`${p.desc} · ${S.user.loja}: ${q} un`);render();toast('Sugestão registrada para o comprador');}
+
+/* =========================== PRÉ-PEDIDO =========================== */
+function vPedido(){
+  const esc=PROMOS.filter(p=>p.decisao==='escolhida'); const novos=PROMOS.filter(p=>p.decisao==='avaliar');
+  const forns=[...new Set(esc.map(p=>p.forn))];
+  const geral=esc.reduce((s,p)=>s+Object.values(p.escolha).reduce((a,v)=>a+v,0)*p.custo,0);
+  const econ=esc.reduce((s,p)=>{const a=analisar(p);return s+Object.values(p.escolha).reduce((x,v)=>x+v,0)*(a.custoMedio-p.custo)},0);
+  let html=`<div class="grid g4" style="margin-bottom:14px">${kpi(esc.length,'itens escolhidos')}${kpi(forns.length,'fornecedores')}${kpi('R$ '+fmt(geral),'valor do pré-pedido')}<div class="card kpi"><span class="v" style="color:var(--verde)">R$ ${fmt(econ)}</span><span class="l">economia vs último custo</span></div></div>
+  <div class="steps"><span class="done">1 · Mensagem recebida</span><span class="done">2 · Extração conferida</span><span class="done">3 · Comprador escolheu</span><span class="${S.user.papel==='gestor'?'on':''}">4 · Gestor aprova</span><span>5 · TXT para o VR</span><span>6 · Pedido no VR</span></div>`;
+  if(!esc.length&&!novos.length) return html+`<div class="card muted">Nenhuma promoção escolhida ainda. Vá em <a href="#" onclick="go('promos');return false">Promoções do dia</a>.</div>`;
+  forns.forEach(fid=>{const f=forn(fid);const ps=esc.filter(p=>p.forn===fid);const ap=S.aprov[fid]||{status:'aguardando'};
+    const tot=ps.reduce((s,p)=>s+Object.values(p.escolha).reduce((a,v)=>a+v,0)*p.custo,0);
+    const minForn=parseFloat(f.pedidoMin.replace(/[^\d,]/g,'').replace(',','.'))||0;
+    const rows=ps.map(p=>{const t=Object.values(p.escolha).reduce((a,v)=>a+v,0);return `<tr><td><b>${p.desc}</b><div class="small muted">escolhido por ${p.resp} às ${p.quando}${p.abaixoMin?' · <span class="delta-no">abaixo do mínimo</span>':''}</div></td>${LOJAS.map(l=>`<td class="num">${p.escolha[l.id]||'·'}</td>`).join('')}<td class="num"><b>${fmtN(t)}</b><div class="small muted">mín ${fmtN(p.qtdMinEmb*p.emb)}</div></td><td class="num">${fmt(p.custo)}</td><td class="num"><b>${fmt(t*p.custo)}</b></td></tr>`}).join('');
+    const stTag=ap.status==='aprovado'?`<span class="tag t-verde">aprovado por ${ap.quem} às ${ap.quando}</span>`:ap.status==='devolvido'?`<span class="tag t-vermelho">devolvido por ${ap.quem}: ${ap.motivo}</span>`:ap.status==='exportado'?`<span class="tag t-novo">TXT gerado por ${ap.exportPor} às ${ap.exportEm}</span>`:`<span class="tag t-amarelo">aguardando aprovação do gestor</span>`;
+    let acoes='';
+    if(S.user.papel==='gestor'&&(ap.status==='aguardando'||ap.status==='devolvido')) acoes=`<button class="btn ok sm" onclick="aprovar('${fid}')">✔ Aprovar pré-pedido</button><button class="btn no sm" onclick="devolver('${fid}')">Devolver ao comprador</button>`;
+    if(ap.status==='aprovado'||ap.status==='exportado') acoes+=`<button class="btn p sm" onclick="S.txt='${fid}';render()">⬇ Gerar TXT para o VR</button>`;
+    html+=`<div class="card" style="margin-bottom:12px"><div class="toolbar" style="margin-bottom:6px"><div><h3 style="margin:0">${f.nome}</h3><span class="small muted">Fornecedor VR ${f.idVR} · entrega ${f.entrega} · pedido mínimo ${f.pedidoMin} · comprador ${pessoa(f.comprador).nome}</span></div><span class="sp"></span>${stTag}</div>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Item</th>${LOJAS.map(l=>`<th class="num">${l.id}</th>`).join('')}<th class="num">Total un</th><th class="num">Custo</th><th class="num">R$</th></tr></thead><tbody>${rows}</tbody>
+      <tfoot><tr><td><b>Total do fornecedor</b></td>${LOJAS.map(l=>`<td class="num">${fmtN(ps.reduce((s,p)=>s+(p.escolha[l.id]||0),0))}</td>`).join('')}<td></td><td></td><td class="num"><b>R$ ${fmt(tot)}</b></td></tr></tfoot></table></div>
+      ${tot<minForn?`<div class="alert warn" style="margin-top:8px">Valor abaixo do pedido mínimo do fornecedor (${f.pedidoMin}).</div>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${acoes}</div>
+      ${S.txt===fid?vTxt(fid,ps):''}</div>`;
+  });
+  if(novos.length) html+=`<div class="card"><h3>Itens que não trabalhamos — sinalizados para avaliação de cadastro</h3><table class="tbl"><thead><tr><th>Item (como veio)</th><th>Fornecedor</th><th class="num">Custo</th><th>Mínimo</th><th>Sinalizado por</th></tr></thead><tbody>${novos.map(p=>`<tr><td>${p.descOrig}</td><td>${forn(p.forn).nome}</td><td class="num">R$ ${fmt(p.custo)}</td><td>${p.qtdMinEmb} ${p.unEmb} c/${p.emb}</td><td>${p.resp} · ${p.quando}</td></tr>`).join('')}</tbody></table><p class="note">No app real, daqui sai a tarefa de cadastro no VR (responsável: comprador da seção) e a decisão de compra só acontece depois do cadastro.</p></div>`;
+  return html;
+}
+function aprovar(fid){S.aprov[fid]={status:'aprovado',quem:S.user.nome,quando:agora()};log('Aprovou pré-pedido',forn(fid).nome);render();toast('Pré-pedido aprovado — gere o TXT');}
+function devolver(fid){const m=prompt('Motivo da devolução:','Rever quantidades da L02');if(m===null)return;S.aprov[fid]={status:'devolvido',quem:S.user.nome,quando:agora(),motivo:m};log('Devolveu pré-pedido',forn(fid).nome+' — '+m);render();}
+
+/* ---- TXT: layout configurável (o formato definitivo virá do app Gestão de Compras por Fornecedor) ---- */
+const LAY={campos:['ean','quantidade','custo'],sep:';',porLoja:true,cab:false,dec:','};
+const CAMPOS={ean:'Código de barras',codvr:'Código VR do produto',desc:'Descrição',quantidade:'Quantidade (un)',emb:'Qtd. embalagens',custo:'Custo unitário',loja:'Loja',forn:'Fornecedor VR',validade:'Validade da oferta'};
+function vTxt(fid,ps){
+  const f=forn(fid);
+  const chips=Object.keys(CAMPOS).map(c=>`<span class="chip ${LAY.campos.includes(c)?'on':''}" onclick="togCampo('${c}')">${CAMPOS[c]}</span>`).join('');
+  return `<div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px"><h3>TXT para importar no VR</h3>
+   <div class="alert warn">Layout <b>provisório</b>: o formato definitivo (campos, ordem, separador) será copiado do app <b>Gestão de Compras por Fornecedor</b> — isso ficou para o final. Aqui você já vê a mecânica: escolha dos campos, separador, um arquivo por loja ou consolidado.</div>
+   <div class="toolbar" style="margin-top:8px"><span class="small muted">Campos (na ordem em que clicar):</span>${chips}</div>
+   <div class="toolbar"><label class="small">Separador <select onchange="LAY.sep=this.value;render()"><option value=";" ${LAY.sep===';'?'selected':''}>;</option><option value="|" ${LAY.sep==='|'?'selected':''}>|</option><option value="," ${LAY.sep===','?'selected':''}>,</option><option value="\t" ${LAY.sep==='\t'?'selected':''}>TAB</option></select></label>
+   <label class="small">Decimal <select onchange="LAY.dec=this.value;render()"><option value="," ${LAY.dec===','?'selected':''}>vírgula</option><option value="." ${LAY.dec==='.'?'selected':''}>ponto</option></select></label>
+   <label class="chip ${LAY.porLoja?'on':''}" onclick="LAY.porLoja=!LAY.porLoja;render()">Um arquivo por loja</label><label class="chip ${LAY.cab?'on':''}" onclick="LAY.cab=!LAY.cab;render()">Linha de cabeçalho</label></div>
+   ${gerarTxt(fid,ps).map(a=>`<div style="margin-top:8px"><div class="toolbar" style="margin-bottom:4px"><b class="mono small">${a.nome}</b><span class="small muted">${a.linhas} linhas</span><span class="sp"></span><button class="btn sm" onclick="baixar('${a.nome}',this.dataset.c)" data-c="${encodeURIComponent(a.conteudo)}">⬇ Baixar</button></div><textarea class="mono" readonly style="min-height:56px;height:auto">${a.conteudo}</textarea></div>`).join('')}
+   <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn p sm" onclick="marcarExport('${fid}')">Registrar que o TXT foi gerado</button><span class="small muted">Registra no seu nome quem gerou o arquivo; o pedido no VR continua sendo digitado/importado por quem tem acesso ao VR.</span></div></div>`;
+}
+function togCampo(c){const i=LAY.campos.indexOf(c);if(i>=0)LAY.campos.splice(i,1);else LAY.campos.push(c);render();}
+function gerarTxt(fid,ps){
+  const f=forn(fid); const num=v=>fmt(v).replace(/\./g,'').replace(',',LAY.dec);
+  const linha=(p,l,q)=>LAY.campos.map(c=>({ean:p.ean,codvr:String(parseInt(p.ean.slice(-5))),desc:p.desc,quantidade:q,emb:p.emb>1?Math.ceil(q/p.emb):q,custo:num(p.custo),loja:l.replace('L','').replace(/^0/,''),forn:f.idVR,validade:p.validade}[c])).join(LAY.sep);
+  const cab=LAY.cab?LAY.campos.join(LAY.sep)+'\n':'';
+  const grupos=LAY.porLoja?LOJAS.map(l=>[l.id]):[LOJAS.map(l=>l.id)];
+  return grupos.map(g=>{const ls=[];ps.forEach(p=>g.forEach(l=>{const q=p.escolha[l]||0;if(q>0)ls.push(linha(p,l,q));}));if(!ls.length)return null;
+    return {nome:`pedido_${f.idVR}_${LAY.porLoja?g[0]:'rede'}_${HOJE.replace(/\//g,'')}.txt`,linhas:ls.length,conteudo:cab+ls.join('\n')};}).filter(Boolean);
+}
+function baixar(nome,c){const b=new Blob([decodeURIComponent(c)],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;a.click();}
+function marcarExport(fid){S.aprov[fid]={...S.aprov[fid],status:'exportado',exportPor:S.user.nome,exportEm:agora()};log('Gerou TXT para o VR',forn(fid).nome+' · campos: '+LAY.campos.join(LAY.sep));S.txt=null;render();toast('Registrado');}
+
+/* =========================== FORNECEDORES =========================== */
+function vForn(){
+  const rows=FORNECEDORES.map(f=>{const n=MENSAGENS.filter(m=>m.forn===f.id).length;const np=PROMOS.filter(p=>p.forn===f.id).length;
+    return `<tr><td><b>${f.nome}</b><div class="small muted">VR ${f.idVR}</div></td><td class="wa small"><i></i>${f.whatsapp}</td><td class="small">${f.canal}${f.grupo?`<div class="muted">👥 ${f.grupo}</div>`:''}</td><td>${S.user.papel==='gestor'?`<select onchange="trocaComprador('${f.id}',this.value)">${PESSOAS.filter(p=>p.papel==='comprador').map(p=>`<option value="${p.id}" ${f.comprador===p.id?'selected':''}>${p.nome}</option>`).join('')}</select>`:pessoa(f.comprador).nome}</td><td class="small">${f.entrega} · mín ${f.pedidoMin}</td><td class="num">${n}</td><td class="num">${np}</td></tr>`}).join('');
+  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Fornecedores que mandam promoção</h3><span class="sp"></span>${S.user.papel==='gestor'?`<button class="btn a sm" onclick="novoForn()">+ Cadastrar fornecedor</button>`:''}</div>
+   <p class="small muted">Cada número de WhatsApp é amarrado a um fornecedor do VR e a um <b>comprador responsável</b> — é ele quem confere a extração e decide. Mensagem de número desconhecido cai numa fila "sem dono" para o Gestor amarrar.</p>
+   <div class="alert info" style="margin-bottom:10px"><b>Como as promoções entram:</b> o número exclusivo vive num celular dedicado e está em todos os grupos dos fornecedores. Mensagem direta e lista de transmissão entram sozinhas; mensagem de grupo (texto, foto, PDF, planilha, áudio) entra com dois toques — <b>Compartilhar → Radar de Ofertas</b> — e o app grava quem compartilhou. Áudio de única audição é transcrito na hora, durante a audição, e gera pedido de confirmação por escrito.</div>
+   <div class="scroll"><table class="tbl"><thead><tr><th>Fornecedor</th><th>WhatsApp</th><th>Como manda</th><th>Comprador responsável</th><th>Condições</th><th class="num">Msgs hoje</th><th class="num">Ofertas</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+   <div class="card" style="margin-top:12px"><h3>Número desconhecido (fila sem dono)</h3><div class="msg"><div class="h"><b>(81) 9xxxx-7777</b><span class="small muted">10:31</span></div><div class="prev">"Boa tarde, somos da Distribuidora Vale Verde, segue nossa tabela…" 📎 tabela_agosto.pdf</div><div style="margin-top:6px;display:flex;gap:6px">${S.user.papel==='gestor'?`<button class="btn sm a" onclick="toast('No app real: cria o fornecedor, amarra o número e escolhe o comprador')">Amarrar a um fornecedor</button><button class="btn sm" onclick="toast('Número bloqueado para o radar')">Ignorar número</button>`:'<span class="small muted">Só o Gestor amarra números novos.</span>'}</div></div></div>`;
+}
+function trocaComprador(fid,uid){const f=forn(fid);log('Trocou comprador responsável',`${f.nome}: ${pessoa(f.comprador).nome} → ${pessoa(uid).nome}`);f.comprador=uid;render();toast('Responsável atualizado');}
+function novoForn(){const nome=prompt('Nome do fornecedor:');if(!nome)return;const wa=prompt('WhatsApp (número que manda as promoções):','(81) 9xxxx-0000');const id='f'+(FORNECEDORES.length+1);FORNECEDORES.push({id,nome,whatsapp:wa||'',idVR:'—',comprador:'u2',canal:'Mensagem direta',entrega:'—',pedidoMin:'R$ 0'});log('Cadastrou fornecedor',nome+' '+(wa||''));render();}
+
+/* =========================== TRILHA =========================== */
+function vTrilha(){
+  const quem=[...new Set(AUDIT.map(a=>a.quem))];
+  const f=S.filtro.quem||'todos';
+  const lst=AUDIT.filter(a=>f==='todos'||a.quem===f);
+  return `<div class="card"><div class="toolbar"><h3 style="margin:0">Trilha de responsabilidade</h3><span class="sp"></span><select onchange="S.filtro.quem=this.value;render()"><option value="todos">Todas as pessoas</option>${quem.map(q=>`<option ${f===q?'selected':''}>${q}</option>`).join('')}</select></div>
+   <p class="small muted">Toda ação fica registrada com pessoa, hora e detalhe: conferência da extração, correções, escolha ou descarte (com motivo), aprovação, geração do TXT, troca de responsável.</p>
+   <ul class="audit" style="list-style:none;padding:0;margin:0">${lst.length?lst.map(a=>`<li><span class="small muted mono">${a.quando}</span> · <b>${a.quem}</b> <span class="pill">${a.papel}</span> — ${a.acao}${a.det?`: <span class="muted">${a.det}</span>`:''}</li>`).join(''):'<li class="muted">Nada registrado ainda.</li>'}</ul></div>`;
+}
+
+/* =========================== PARÂMETROS =========================== */
+function vParam(){
+  const g=S.user.papel==='gestor';
+  const inp=(k,l,suf)=>`<label class="small" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line2)"><span>${l}</span><span><input type="number" value="${PARAM[k]}" style="width:80px" ${g?'':'disabled'} onchange="setParam('${k}',this.value)"> ${suf}</span></label>`;
+  return `<div class="grid g2"><div class="card"><h3>Regras do farol (por loja)</h3>
+    ${inp('diasAlvo','Cobertura-alvo da sugestão de compra (VMD 90d × dias − estoque)','dias')}
+    ${inp('diasVerde','Verde: a parte da loja no mínimo gira em até','dias')}
+    ${inp('diasAmarelo','Amarelo: gira em até (acima disso, vermelho)','dias')}
+    ${inp('economiaMin','Economia mínima abaixo do último custo para valer','%')}
+    <label class="small" style="display:flex;justify-content:space-between;padding:6px 0"><span>Arredondar quantidade para embalagem fechada</span><input type="checkbox" ${PARAM.arredondaEmb?'checked':''} ${g?'':'disabled'} onchange="setParam('arredondaEmb',this.checked)"></label>
+    <div class="note">Ordem de decisão em cada loja: sem giro → vermelho · custo ≥ último custo → vermelho · economia abaixo do mínimo → amarelo · gira no prazo verde → verde · gira no prazo amarelo → amarelo · senão vermelho. A parte da loja no mínimo é rateada pelo giro (VMD da loja ÷ VMD da rede). Item fora da base → "não trabalhamos".</div>
+    ${g?'':'<p class="small muted">Só o Gestor altera parâmetros.</p>'}</div>
+   <div class="card"><h3>Pessoas e responsabilidades</h3><table class="tbl"><thead><tr><th>Pessoa</th><th>Papel</th><th>O que pode</th></tr></thead><tbody>${PESSOAS.map(p=>`<tr><td><b>${p.nome}</b><div class="small muted">${p.cargo}</div></td><td><span class="pill">${p.papel}</span></td><td class="small">${{gestor:'Vê tudo, amarra números, troca responsáveis, aprova/devolve pré-pedidos, altera parâmetros',comprador:'Confere extração e decide (escolhe/descarta) as ofertas dos seus fornecedores e seções; monta o pré-pedido',gerente:'Vê o farol da rede e sugere a quantidade da própria loja'}[p.papel]}</td></tr>`).join('')}</tbody></table>
+   <p class="note">No app real, usuários e PIN são os mesmos do Data Crítica / Campanhas — sem cadastro novo.</p></div></div>`;
+}
+function setParam(k,v){const antes=PARAM[k];PARAM[k]=typeof v==='boolean'?v:+v;log('Alterou parâmetro',`${k}: ${antes} → ${PARAM[k]}`);render();}
+
+/* =========================== INÍCIO =========================== */
+document.getElementById('btnTheme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';};
+document.getElementById('btnSair').onclick=sair;
+if(matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme='dark';
+buildPromos(); render();
+</script>
+</body>
+</html>
